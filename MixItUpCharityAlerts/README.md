@@ -55,7 +55,9 @@ still delivers alerts (up to 30 s late).
    next to itself and stops, because no command is set yet.
 5. Double-click **List Mix It Up commands.cmd** and copy the alert command's id
    into `alertCommandId` in the config.
-6. **Send test alert.cmd** fires the alert once as "Test Donor, 50 kr.".
+6. **Send test alert.cmd** asks for an amount (Enter = 50) and fires the alert
+   once as "Test Donor" with that amount, so tiered alerts can be tried
+   without donating. It takes `150`, `150 kr.`, `1,250`, `1.250` or `12,50`.
 7. Before going live, double-click `CharityAlerts.exe` and leave its window open.
    Windows SmartScreen may warn about the unsigned exe the first time: **More
    info → Run anyway**.
@@ -89,8 +91,8 @@ Up and chat.
 | `secondsBetweenAlerts` | `8` | Gap between back-to-back alerts |
 | `backupPollSeconds` | `30` | Backup check when the live feed is quiet or down |
 
-Flags: `--list-commands`, `--test`, `--dry-run` (logs alerts instead of
-sending them).
+Flags: `--list-commands`, `--test [amount]` (default 50), `--dry-run` (logs
+alerts instead of sending them).
 
 ## Building
 

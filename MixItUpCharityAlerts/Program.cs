@@ -8,7 +8,7 @@
 // never parsed: the page is the source of truth, so a payload format change
 // can't break alerts. A slow backup poll covers a silently dead socket.
 //
-// Flags: --list-commands, --test, --dry-run. See README.md.
+// Flags: --list-commands, --test [amount], --dry-run. See README.md.
 
 using System.Net.WebSockets;
 using System.Text;
@@ -42,9 +42,14 @@ try
         throw new InvalidDataException($"Set \"alertCommandId\" in {BridgeConfig.FileName} (run \"List Mix It Up commands\" to see the ids).");
     if (flags.Contains("--test"))
     {
+        // Optional amount right after the flag ("--test 150"), so tiered alerts
+        // (bigger confetti for bigger donations) can be tried without donating.
+        var at = Array.FindIndex(args, a => a.Equals("--test", StringComparison.OrdinalIgnoreCase));
+        var amount = ParseTestAmount(at + 1 < args.Length ? args[at + 1] : null);
+        var amountText = FormatKroner(amount);
         var snap = await fundraiser.ReadAsync(ct);
-        Log.Info("Sending a test alert to Mix It Up (Test Donor, 50 kr.)…");
-        await miu.RunAlertAsync(cfg.AlertCommandId, "Test Donor", 50, "50 kr.", snap, ct);
+        Log.Info($"Sending a test alert to Mix It Up (Test Donor, {amountText})…");
+        await miu.RunAlertAsync(cfg.AlertCommandId, "Test Donor", amount, amountText, snap, ct);
         Log.Info("Sent.");
         return Done(0);
     }
@@ -61,6 +66,29 @@ catch (Exception ex)
     Log.Info(ex.Message);
     return Done(1);
 }
+
+// Test amount as typed at the launcher's prompt, English or Danish style: "150",
+// "150 kr.", "1,250", "1.250", "12,50", "1.250,50". Empty → 50. The last "." or
+// "," followed by 1–2 digits is the decimal mark; every other one separates
+// thousands.
+static decimal ParseTestAmount(string? raw)
+{
+    if (string.IsNullOrWhiteSpace(raw) || raw.StartsWith("--")) return 50;
+    var s = raw.Trim().Replace(" ", "");
+    if (s.EndsWith("kr.", StringComparison.OrdinalIgnoreCase)) s = s[..^3];
+    else if (s.EndsWith("kr", StringComparison.OrdinalIgnoreCase)) s = s[..^2];
+    var last = s.LastIndexOfAny([',', '.']);
+    var hasDecimals = last >= 0 && s.Length - last - 1 is 1 or 2;
+    var whole = (hasDecimals ? s[..last] : s).Replace(",", "").Replace(".", "");
+    s = hasDecimals ? $"{whole}.{s[(last + 1)..]}" : whole;
+    if (decimal.TryParse(s, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out var n) && n > 0 && n <= 1_000_000)
+        return n;
+    throw new InvalidDataException($"The test amount must be a number of kroner, like 50 or 150 (got \"{raw}\").");
+}
+
+// Same style the fundraiser page uses: "1,250 kr.", "12.50 kr.".
+static string FormatKroner(decimal amount) =>
+    amount.ToString(amount == decimal.Truncate(amount) ? "#,0" : "#,0.00", System.Globalization.CultureInfo.InvariantCulture) + " kr.";
 
 // Keep a double-clicked window open long enough to read the result.
 static int Done(int code)
