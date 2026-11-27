@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Charity alerts bridge for the streaming PC: one native exe (Native AOT), no
+    .NET or Node runtime needed there. Publish with publish.ps1
+    (puts vswhere on PATH, which the AOT linker lookup needs).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>CharityAlerts</AssemblyName>
+    <RootNamespace>CharityBridge</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <!-- Reflection-based JSON is off under AOT; every type goes through BridgeJson. -->
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!--
+      AOT links the runtime into the exe, so runtime CVEs ship with it. Pin a patched
+      runtime instead of whatever the installed SDK bundles (10.0.8 had
+      GHSA-p3jp-9v83-76w9, Brotli decoder). Bump both together.
+    -->
+    <RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion>
+    <!-- The 25 MB native .pdb is no use on the streaming PC. -->
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.DotNet.ILCompiler" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="launchers\*.cmd" CopyToPublishDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
