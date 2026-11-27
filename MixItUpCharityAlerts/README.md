@@ -54,6 +54,25 @@ still delivers alerts (up to 30 s late).
    Windows SmartScreen may warn about the unsigned exe the first time: **More
    info → Run anyway**.
 
+## Using it on another stream
+
+Any streamer running Mix It Up on 64-bit Windows can use the same `publish\`
+folder. Each streamer runs their own copy, and alerts fire in their own Mix It
+Up and chat.
+
+1. Copy the `publish\` folder to their PC, without any `CharityAlerts.config.json`
+   from someone else's copy.
+2. Do setup steps 2–7 above with their own alert command.
+3. Set `fundraiserUrl`: keep it to support the same fundraiser, or use the
+   `/en/` address of their own Dansk Røde Kors fundraiser.
+
+- Every stream watching a fundraiser alerts on every donation to it. The page
+  doesn't say which stream a donor came from.
+- Only Dansk Røde Kors "Min indsamling" fundraisers work. The program reads that
+  site's page layout.
+- Each copy keeps one live connection open and checks the page every 30 s,
+  which is light on Red Cross's side.
+
 ## Config (`CharityAlerts.config.json`)
 
 | Setting | Default | |
