@@ -1,9 +1,8 @@
 // Scraper for a Dansk Røde Kors "Min indsamling" fundraiser's /screen page.
-// A C# port of server/src/lib/charity.ts in the ResetWithToriWebsite repo (its
-// /api/charity endpoint) — the platform has no API, so both
-// read the same server-rendered HTML. If Red Cross changes the page layout,
-// the selectors need fixing in BOTH files. Every parse failure throws, so a
-// broken layout shows up as a logged error instead of silent zeros.
+// The platform has no API, so we read the server-rendered HTML; every pattern
+// we depend on is in this file. If Red Cross changes the page layout, fix it
+// here. Every parse failure throws, so a broken layout shows up as a logged
+// error instead of silent zeros.
 
 using System.Globalization;
 using System.Net;

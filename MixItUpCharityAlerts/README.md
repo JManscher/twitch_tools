@@ -85,7 +85,5 @@ GHSA-p3jp-9v83-76w9. Bump both together. The resulting "Delete explicit
 
 ## If Red Cross changes their page
 
-The program logs "Could not read the fundraiser page". The page-reading code is
-`Fundraiser.cs`. It is a port of `server/src/lib/charity.ts` in the
-ResetWithToriWebsite repo, which serves the same data at
-`https://resetwithtori.com/api/charity`. Fix the patterns in both files.
+The program logs "Could not read the fundraiser page". All the page-reading
+patterns are in `Fundraiser.cs`. Fix them there, then rebuild.
