@@ -29,8 +29,14 @@ still delivers alerts (up to 30 s late).
 1. Build it (below) or get a built `publish\` folder, and copy that folder to
    the streaming PC.
 2. Mix It Up: **Services → Developer API → Connect**.
-3. Create the alert command in Mix It Up (sound, confetti overlay, chat line).
-   It receives these special identifiers:
+3. Create the alert in Mix It Up as an **Action Group** (sound, confetti overlay,
+   chat line). Don't use a Custom command: the Developer API's command list
+   leaves those out, and a chat command could be triggered by viewers.
+   It receives these special identifiers. The program sends the names without
+   the `$`; Mix It Up adds it and swaps `$charityname` etc. for the values in
+   every action of that command. They only have values when the program (or
+   **Send test alert.cmd**) runs the command. Run from Mix It Up's own test
+   button, they stay as literal text.
 
    | Identifier | Example |
    |---|---|
